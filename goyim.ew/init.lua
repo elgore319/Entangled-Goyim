@@ -190,6 +190,7 @@ local function load_modules()
     ctx.load_system("sampo")
     ctx.load_system("meat")
     ctx.load_system("boss_damage")
+    ctx.load_system("golden_champion")
     if ctx.proxy_opt.pvp then
         ctx.load_system("pvp")
     end
