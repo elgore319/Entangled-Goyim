@@ -13,7 +13,6 @@ net._rpc_inner = {
     opts = {},
 }
 net.rpc = {}
-net.connect_failed = false
 
 local rpc_inner = net._rpc_inner
 
@@ -174,13 +173,10 @@ function net.update()
     ewext.netmanager_flush()
 end
 
-function net.init()
-    local ok, res = util.tpcall(ewext.netmanager_connect)
-    if not ok then
-        net.connect_failed = true
-        return
-    end
-    for _, opt in ipairs(res) do
+-- The connection itself is made at the top of init.lua (the mod stays off
+-- without a proxy); this handles the messages the proxy sent while connecting.
+function net.init(init_messages)
+    for _, opt in ipairs(init_messages) do
         handle_message(opt)
     end
 end

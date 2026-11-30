@@ -2,6 +2,10 @@ local old = HasFlagPersistent
 local old_add_flag = AddFlagPersistent
 
 function HasFlagPersistent(flag)
+    -- With no proxy the mod is off: use this computer's own progress.
+    if not ModSettingGet("goyim.ew.proxy_connected") then
+        return old(flag)
+    end
     if EwHasPersistentFlag ~= nil then
         return EwHasPersistentFlag(flag)
     end
