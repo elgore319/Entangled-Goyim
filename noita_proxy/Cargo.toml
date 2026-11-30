@@ -5,7 +5,7 @@ resolver = "2"
 [package]
 name = "noita_proxy"
 description = "Noita Entangled Worlds proxy application."
-version = "1.0.4"
+version = "1.0.5"
 edition = "2024"
 # The library keeps the noita_proxy crate name; only the executable is renamed.
 autobins = false
