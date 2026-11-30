@@ -20,6 +20,9 @@ local HP_MULT_MAX = 50
 local MIN_MAX_HP = 80 -- at least 2,000 hp shown, so even a rat is worth chasing
 local MAX_MAX_HP = 400 -- at most 10,000 hp shown, so it stays killable
 
+-- Fixed on purpose and not a setting: it is meant to be a surprise.
+local CHANCE = 250 -- 1 in CHANCE eligible enemies
+
 local ROLLED_VAR = "ew_champion_rolled"
 
 local excluded_tags = {
@@ -33,14 +36,6 @@ local excluded_tags = {
     "boss_dragon",
     "ew_unique",
 }
-
-local function chance()
-    local n = tonumber(ctx.proxy_opt.golden_champion_chance)
-    if n == nil then
-        return 250
-    end
-    return n
-end
 
 local function drops_gold(ent)
     for _, lua in ipairs(EntityGetComponentIncludingDisabled(ent, "LuaComponent") or {}) do
@@ -100,16 +95,12 @@ local function make_champion(ent, damage_model)
     end
 
     EntityAddTag(ent, "ew_golden_champion")
-    -- Gold sparkle so players can tell it apart. Added before entity sync
+    -- A faint gold sparkle, easy to miss. Added before entity sync
     -- serializes the enemy, so other peers see it too.
     EntityLoadToEntity("mods/goyim.ew/files/system/golden_champion/sparkle.xml", ent)
 end
 
 function module.on_new_entity(arr)
-    local n = chance()
-    if n <= 0 then
-        return
-    end
     for _, ent in ipairs(arr) do
         if is_candidate(ent) then
             local damage_model = EntityGetFirstComponentIncludingDisabled(ent, "DamageModelComponent")
@@ -117,7 +108,7 @@ function module.on_new_entity(arr)
                 EntityAddComponent2(ent, "VariableStorageComponent", { name = ROLLED_VAR })
                 local x, y = EntityGetTransform(ent)
                 SetRandomSeed(x + ent, y + GameGetFrameNum())
-                if Random(1, n) == 1 then
+                if Random(1, CHANCE) == 1 then
                     make_champion(ent, damage_model)
                 end
             end

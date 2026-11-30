@@ -46,7 +46,6 @@ pub struct GameSettings {
     pub timed: Option<bool>,
     pub local_health_alternate_dont_run: Option<bool>,
     pub revive_on_drop: Option<bool>,
-    pub golden_champion_chance: Option<u32>,
 }
 
 pub struct DefaultSettings {
@@ -82,7 +81,6 @@ pub struct DefaultSettings {
     pub timed: bool,
     pub local_health_alternate_dont_run: bool,
     pub revive_on_drop: bool,
-    pub golden_champion_chance: u32,
 }
 
 impl Default for DefaultSettings {
@@ -120,7 +118,6 @@ impl Default for DefaultSettings {
             timed: true,
             local_health_alternate_dont_run: false,
             revive_on_drop: false,
-            golden_champion_chance: 250,
         }
     }
 }
@@ -451,18 +448,6 @@ impl GameSettings {
                     .changed()
                 {
                     game_settings.disable_kummitus = Some(temp)
-                }
-            }
-            {
-                ui.label("Golden champion enemies: 1 in N enemies spawns with huge hp and drops a pile of gold (0 = off)");
-                let mut temp = game_settings
-                    .golden_champion_chance
-                    .unwrap_or(def.golden_champion_chance);
-                if ui
-                    .add(DragValue::new(&mut temp).range(0..=10000))
-                    .changed()
-                {
-                    game_settings.golden_champion_chance = Some(temp)
                 }
             }
             {

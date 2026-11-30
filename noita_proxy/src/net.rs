@@ -1182,12 +1182,6 @@ impl NetManager {
             settings.disable_kummitus.unwrap_or(def.disable_kummitus),
         );
         state.try_ws_write_option(
-            "golden_champion_chance",
-            settings
-                .golden_champion_chance
-                .unwrap_or(def.golden_champion_chance),
-        );
-        state.try_ws_write_option(
             "host_sampo",
             settings.give_host_sampo.unwrap_or(def.give_host_sampo),
         );
