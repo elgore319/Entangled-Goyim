@@ -1,10 +1,11 @@
-## Entangled Goyim v1.0.4
+## Entangled Goyim v1.0.5
 
-### Fixes
-- **New Game no longer crashes Noita.** v1.0.3's `ewext.dll` was built with a newer Rust nightly that stores thread-local data in a way that crashes as soon as Noita loads the mod, so the game closed when you pressed New Game. The mod is now built with the same pinned toolchain and build image the original Entangled Worlds uses after it hit the same crash.
+### ⚠️ Download this proxy by hand
+The proxy program is now called `goyim_proxy.exe` (`goyim_proxy.x86_64` on Linux). Proxies from v1.0.4 and older can't update themselves to this version, so the update button won't work this time. Download the new proxy zip below, unpack it and launch `goyim_proxy`. You can delete the old `noita_proxy` program afterwards. Updates after this one work from the update button again.
 
-### Updating
-Use the proxy's update button (or download the new proxy below). The proxy then installs the matching v1.0.4 mod automatically.
+### Changes
+- **The mod stays off without a proxy.** If you start Noita with the mod enabled but no proxy running, the mod no longer does anything and you get a normal singleplayer run. There's no need to disable the mod for singleplayer anymore.
+- The proxy executable is renamed to `goyim_proxy`.
 
 ### Installation
 
