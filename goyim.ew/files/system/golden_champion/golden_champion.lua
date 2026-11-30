@@ -21,7 +21,7 @@ local MIN_MAX_HP = 80 -- at least 2,000 hp shown, so even a rat is worth chasing
 local MAX_MAX_HP = 400 -- at most 10,000 hp shown, so it stays killable
 
 -- Fixed on purpose and not a setting: it is meant to be a surprise.
-local CHANCE = 250 -- 1 in CHANCE eligible enemies
+local CHANCE = 1000 -- 1 in CHANCE eligible enemies
 
 local ROLLED_VAR = "ew_champion_rolled"
 
