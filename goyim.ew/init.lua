@@ -18,14 +18,40 @@ package.cpath = package.cpath .. ";./mods/goyim.ew/?.dll"
 package.path = package.path .. ";./mods/goyim.ew/?.lua"
 print(package.cpath)
 
+ewext = require("ewext")
+
+-- The mod only does anything when a proxy is running. Connect first, before
+-- touching the game: without a proxy, stop here so the run is plain
+-- singleplayer (no hooks, no file patches, no callbacks). The proxy's startup
+-- messages are kept and handled in OnModPreInit, as before.
+local proxy_ok, proxy_init_messages = pcall(ewext.netmanager_connect)
+-- Read by the vanilla script appends from settings.lua (death handling,
+-- persistent flags), which are registered before this file runs and so can't
+-- be skipped; they check this at call time and act vanilla when it's false.
+ModSettingSet("goyim.ew.proxy_connected", proxy_ok)
+if not proxy_ok then
+    print("Goyim: no proxy found (" .. tostring(proxy_init_messages) .. "), mod stays off for this run")
+    local told = false
+    function OnWorldPostUpdate()
+        if not told and GameGetFrameNum() > 120 then
+            told = true
+            GamePrint("Slugma's Entangled Goyim is off: no proxy is running. This is a normal singleplayer run.")
+        end
+    end
+    return
+end
+
+-- Swap in this mod's versions of vanilla game files (see list.lua).
+for _, path in ipairs(dofile_once("mods/goyim.ew/files/vanilla_overrides/list.lua")) do
+    ModTextFileSetContent(path, ModTextFileGetContent("mods/goyim.ew/files/vanilla_overrides/" .. path))
+end
+
 dofile_once("data/scripts/lib/utilities.lua")
 
 np.InstallShootProjectileFiredCallbacks()
 np.EnableGameSimulatePausing(false)
 np.InstallDamageDetailsPatch()
 np.SilenceLogs("Warning - streaming didn't find any chunks it could stream away...\n")
-
-ewext = require("ewext")
 
 -- Make some stuff global, as it's way too annoying to import each time.
 constants = dofile_once("mods/goyim.ew/files/core/constants.lua")
@@ -627,14 +653,6 @@ local function on_world_pre_update_inner()
 end
 
 function OnWorldPreUpdate() -- This is called every time the game is about to start updating the world
-    if net.connect_failed then
-        if GameGetFrameNum() % 180 == 0 then
-            GamePrint("Entangled Worlds mod is enabled, but it couldn't connect to proxy!")
-            GamePrint("You need to start the proxy and join the lobby first.")
-            GamePrint("If you want to play singleplayer, disable the mod and start a new game.")
-        end
-        return
-    end
     util.tpcall(on_world_pre_update_inner)
     --[[if InputIsKeyJustDown(11) then
         local x, y = EntityGetTransform(ctx.my_player.entity)
@@ -678,9 +696,6 @@ local function on_world_post_update_inner()
 end
 
 function OnWorldPostUpdate() -- This is called every time the game has finished updating the world
-    if net.connect_failed then
-        return
-    end
     if ctx.run_ended then
         util.tpcall(dofile_once("mods/goyim.ew/files/system/seed_sync/seed_sync.lua").draw_after_run_end)
     end
@@ -726,14 +741,12 @@ end
 function OnModPreInit()
     register_localizations("mods/goyim.ew/translations.csv", 1)
     ctx.init()
-    net.init()
+    net.init(proxy_init_messages)
 
-    if not net.connect_failed then
-        -- Must run before world generation, right after the proxy sent the seed.
-        util.tpcall(dofile_once("mods/goyim.ew/files/system/seed_sync/seed_sync.lua").apply_pending_seed)
-        util.tpcall(load_modules)
-        print("Entangled worlds init complete")
-    end
+    -- Must run before world generation, right after the proxy sent the seed.
+    util.tpcall(dofile_once("mods/goyim.ew/files/system/seed_sync/seed_sync.lua").apply_pending_seed)
+    util.tpcall(load_modules)
+    print("Entangled worlds init complete")
 end
 
 function OnModInit()
