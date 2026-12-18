@@ -66,11 +66,13 @@ impl SelfUpdateManager {
 
     pub fn display_version(&mut self, ui: &mut Ui) {
         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-            ui.label(concat!("Noita Proxy v", env!("CARGO_PKG_VERSION"),));
+            ui.label(concat!("Goyim Proxy v", env!("CARGO_PKG_VERSION"),));
             match self.latest_check.ready() {
+                // Only offer an update when GitHub has a strictly newer release.
+                // A local build newer than the latest release is already up to date.
                 Some(&Some(VersionCheckResult {
                     newest: _,
-                    ord: Ordering::Equal,
+                    ord: Ordering::Equal | Ordering::Less,
                 })) => {
                     ui.label(tr("version_latest"));
                 }
@@ -161,6 +163,8 @@ impl SelfUpdateManager {
 fn proxy_asset_name() -> &'static str {
     if cfg!(target_os = "windows") {
         "goyim_proxy-win.zip"
+    } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
+        "goyim_proxy-macos-intel.zip"
     } else if cfg!(target_os = "macos") {
         "goyim_proxy-macos-arm64.zip"
     } else {
