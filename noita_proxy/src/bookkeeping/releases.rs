@@ -218,6 +218,11 @@ pub fn get_latest_release(client: &Client) -> Result<Release, ReleasesError> {
         .header("User-agent", "noita proxy")
         .send()
         .wrap_err("Failed to request latest release")?;
+    // Surface HTTP errors (e.g. GitHub's 60 requests/hour anonymous rate limit)
+    // instead of a confusing JSON parse failure.
+    let response = response
+        .error_for_status()
+        .wrap_err("Failed to request latest release: response returned an error")?;
 
     Ok(response.json()?)
 }
